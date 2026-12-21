@@ -1,0 +1,5 @@
+includes/db.php
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

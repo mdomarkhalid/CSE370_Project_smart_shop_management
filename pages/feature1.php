@@ -1,5 +1,7 @@
+
+
 <?php
-include "../includes/db.php";
+require_once "../includes/db.php";
 
 $business_name = $address = $contact = $owner_id = "";
 

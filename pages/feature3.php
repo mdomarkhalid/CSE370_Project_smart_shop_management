@@ -1,4 +1,4 @@
-```php
+//Product Management  Member 2
 <?php
 require_once '../includes/db.php';
 
@@ -116,4 +116,4 @@ $products = $conn->query("
 
 </body>
 </html>
-```
+

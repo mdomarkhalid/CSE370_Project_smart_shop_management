@@ -1,0 +1,1 @@
+<link rel="stylesheet" href="/CSE370_Project_smart_shop_management/css/style.css"><link rel="stylesheet" href="/CSE370_Project_smart_shop_management/css/style.css">

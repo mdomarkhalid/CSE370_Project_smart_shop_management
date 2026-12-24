@@ -2,6 +2,7 @@
 // Business Registration  Member 1
 <?php
 require_once "../includes/db.php";
+require_once "../includes/header.php";
 
 $business_name = $address = $contact = $owner_id = "";
 
@@ -67,3 +68,4 @@ $result = $conn->query($sql_list);
     }
     ?>
 </table>
+<?php include "../includes/footer.php"; ?>

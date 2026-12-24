@@ -1,6 +1,7 @@
 // Branch Management - Member 1
 <?php
 require_once "../includes/db.php";
+require_once "../includes/header.php";
 
 $message = "";
 $edit_id = "";

@@ -1,6 +1,7 @@
 //Product Management  Member 2
 <?php
 require_once '../includes/db.php';
+require_once "../includes/header.php";
 
 // Add product
 if (isset($_POST['add_product'])) {
@@ -116,4 +117,5 @@ $products = $conn->query("
 
 </body>
 </html>
+<?php include "../includes/footer.php"; ?>
 

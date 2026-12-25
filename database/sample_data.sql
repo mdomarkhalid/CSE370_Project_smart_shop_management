@@ -15,7 +15,7 @@ INSERT INTO product (product_name, category, price, description, supplier_id) VA
 -- Users (branch_id added after branches exist)
 INSERT INTO user (name, email, password, role) VALUES
 ('Rahim', 'rahim@mail.com', 'pass123', 'owner'),
-('Karim', 'karim@mail.com', 'pass123', 'manager'),
+('Karim', 'karim@mail.com', 'pass123', 'employee'),
 ('Sumi', 'sumi@mail.com', 'pass123', 'employee'),
 ('Nila', 'nila@mail.com', 'pass123', 'employee');
 
@@ -37,7 +37,7 @@ INSERT INTO inventory (branch_id, product_id, stock_quantity) VALUES
 
 -- Purchase requests
 INSERT INTO purchase_request (employee_id, branch_id, request_date, status, approved_by) VALUES
-(3, 1, '2026-12-10', 'approved', 2),
+(3, 1, '2026-12-10', 'approved', 1),
 (4, 2, '2026-12-15', 'pending', NULL);
 
 INSERT INTO request_item (request_id, product_id, quantity) VALUES

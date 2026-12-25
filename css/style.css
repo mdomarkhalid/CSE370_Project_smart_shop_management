@@ -51,7 +51,7 @@ main {
 }
 
 .box {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 222, 222, 0.95);
   padding: 20px;
   border-radius: 8px;
   border-top: 5px solid var(--red);
@@ -65,8 +65,21 @@ input[type="text"], input[type="number"], input[type="email"], input[type="passw
   padding: 8px;
   width: 280px;
   max-width: 100%;
-  border: 1px solid #d5a39e;
+  border: 2px solid #4c0f0a;
   border-radius: 5px;
+}
+select, ::picker(select) {
+  appearance: base-select;
+}
+
+::picker(select) {
+  border: 1px solid #d5a39e;
+  border-radius: 6px;
+}
+
+option:hover, option:checked {
+  background: var(--red);
+  color: white;
 }
 
 input:focus, select:focus {

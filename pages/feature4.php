@@ -1,5 +1,3 @@
-//Product Search  Member 2
-
 
 <?php
 include '../includes/db_example.php';

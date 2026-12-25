@@ -1,7 +1,6 @@
 //Supplier Management	Member 3
 
 <?php
-// Supplier Management
 require_once "../includes/db.php";
 
 $message = "";
@@ -10,10 +9,8 @@ $edit_name = "";
 $edit_contact = "";
 $edit_address = "";
 
-// Add or update a supplier
 if (isset($_POST["save"])) {
     $id = (int) $_POST["supplier_id"];
-    // real_escape_string lets names like Rahim's Store save safely
     $name = $conn->real_escape_string(trim($_POST["supplier_name"]));
     $contact = $conn->real_escape_string(trim($_POST["contact"]));
     $address = $conn->real_escape_string(trim($_POST["address"]));
@@ -39,13 +36,9 @@ if (isset($_POST["save"])) {
     }
 }
 
-// Delete a supplier
 if (isset($_GET["delete"])) {
     $id = (int) $_GET["delete"];
-
-    // a supplier that still has products cannot be deleted
     $check = $conn->query("SELECT product_id FROM product WHERE supplier_id=$id");
-
     if ($check->num_rows > 0) {
         $message = "This supplier cannot be deleted because it still has products";
     } elseif ($conn->query("DELETE FROM supplier WHERE supplier_id=$id") === TRUE) {
@@ -55,7 +48,6 @@ if (isset($_GET["delete"])) {
     }
 }
 
-// Load a supplier into the form for editing
 if (isset($_GET["edit"])) {
     $id = (int) $_GET["edit"];
     $result = $conn->query("SELECT * FROM supplier WHERE supplier_id=$id");

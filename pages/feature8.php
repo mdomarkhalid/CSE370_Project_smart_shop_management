@@ -2,6 +2,8 @@
 
 <?php
 require_once "../includes/db.php";
+require_once "../includes/header.php";
+
 $message = isset($_GET["saved"]) ? "Sale recorded and stock updated" : "";
 
 if (isset($_POST["save"])) {

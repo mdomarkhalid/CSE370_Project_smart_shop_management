@@ -1,6 +1,7 @@
 //Inventory Tracking	Member 3
 <?php
 require_once "../includes/db.php";
+require_once "../includes/header.php";
 
 $message= $edit_id= $edit_branch= $edit_product= $edit_quantity= "";
 

@@ -1,6 +1,7 @@
+
 <?php
 // Product Search - Member 2
-include '../includes/db_example.php';
+require_once '../includes/db.php';
 
 // Get search input
 $search = "";
@@ -25,15 +26,13 @@ $sql = "SELECT product.product_id, product.product_name,
         ORDER BY product.product_id";
 
 $stmt = $conn->prepare($sql);
-
 $stmt->bind_param("sss", $keyword, $keyword, $keyword);
-
 $stmt->execute();
 
 $products = $stmt->get_result();
 ?>
 
-<?php include '../includes/header.php'; ?>
+<?php require_once '../includes/header.php'; ?>
 
 <div class="product-container">
 
@@ -61,7 +60,6 @@ $products = $stmt->get_result();
     <h3>Search Results</h3>
 
     <table>
-
         <tr>
             <th>ID</th>
             <th>Product Name</th>
@@ -73,25 +71,13 @@ $products = $stmt->get_result();
         <?php if ($products->num_rows > 0) { ?>
 
             <?php while ($row = $products->fetch_assoc()) { ?>
-
                 <tr>
                     <td><?php echo $row['product_id']; ?></td>
-
-                    <td>
-                        <?php echo htmlspecialchars($row['product_name']); ?>
-                    </td>
-
-                    <td>
-                        <?php echo htmlspecialchars($row['category']); ?>
-                    </td>
-
+                    <td><?php echo htmlspecialchars($row['product_name']); ?></td>
+                    <td><?php echo htmlspecialchars($row['category']); ?></td>
                     <td><?php echo $row['price']; ?></td>
-
-                    <td>
-                        <?php echo htmlspecialchars($row['supplier_name'] ?? 'N/A'); ?>
-                    </td>
+                    <td><?php echo htmlspecialchars($row['supplier_name'] ?? 'N/A'); ?></td>
                 </tr>
-
             <?php } ?>
 
         <?php } else { ?>
@@ -101,9 +87,8 @@ $products = $stmt->get_result();
             </tr>
 
         <?php } ?>
-
     </table>
 
 </div>
 
-<?php include '../includes/footer.php'; ?>
+<?php require_once '../includes/footer.php'; ?>

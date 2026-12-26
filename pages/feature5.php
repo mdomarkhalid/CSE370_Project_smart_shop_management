@@ -1,5 +1,5 @@
-//Inventory Tracking	Member 3
 <?php
+//Inventory Tracking	Member 3
 require_once "../includes/db.php";
 require_once "../includes/header.php";
 

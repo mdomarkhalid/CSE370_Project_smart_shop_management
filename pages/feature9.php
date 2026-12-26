@@ -1,5 +1,5 @@
-//Employee Attendance	Member 1
 <?php
+//Employee Attendance	Member 1
 require_once "../includes/db.php";
 include "../includes/header.php";
 

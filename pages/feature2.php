@@ -1,5 +1,5 @@
-// Branch Management - Member 1
 <?php
+// Branch Management - Member 1
 require_once "../includes/db.php";
 require_once "../includes/header.php";
 

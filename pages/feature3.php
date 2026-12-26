@@ -1,5 +1,5 @@
-//Product Management  Member 2
 <?php
+//Product Management  Member 2
 require_once '../includes/db.php';
 require_once "../includes/header.php";
 

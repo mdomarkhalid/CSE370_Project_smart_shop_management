@@ -31,13 +31,13 @@ header {
 nav { display: flex; align-items: center; }
 
 nav a {
-  color: white;
+  color: rgb(212, 0, 0);
   margin-left: 18px;
   text-decoration: none;
   transition: color 0.2s;
 }
 
-nav a:hover { color: #ffd6d1; text-decoration: underline; }
+nav a:hover { color: #640c00; text-decoration: underline; }
 
 main {
   padding: 20px;

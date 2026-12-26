@@ -1,6 +1,5 @@
-//Sales Management	Member 3
-
 <?php
+//Sales Management	Member 3
 require_once "../includes/db.php";
 require_once "../includes/header.php";
 

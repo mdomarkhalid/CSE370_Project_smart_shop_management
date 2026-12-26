@@ -1,33 +1,56 @@
+<<<<<<< HEAD
 <?php
 //Product Management  Member 2
 require_once '../includes/db.php';
 require_once "../includes/header.php";
+=======
+// Product Managment Prionty
+<?php
+include '../includes/db_example.php';
+>>>>>>> 76e06f5b1e75fa3ab1048d328c4b28dbdda3f8d2
 
-// Add product
+$message = "";
+
+// Add Product
 if (isset($_POST['add_product'])) {
 
-    $name = $_POST['product_name'];
-    $category = $_POST['category'];
+    $name = trim($_POST['product_name']);
+    $category = trim($_POST['category']);
     $price = $_POST['price'];
     $supplier = $_POST['supplier_id'];
 
-    if ($price < 0) {
-        echo "Price cannot be negative!";
+    // Check input
+    if ($name == "" || $category == "" ||
+        !is_numeric($price) || $price < 0) {
+
+        $message = "Please enter valid information.";
+
     } else {
 
+        // Save product in database
         $sql = "INSERT INTO product
                 (product_name, category, price, supplier_id)
                 VALUES (?, ?, ?, ?)";
 
         $stmt = $conn->prepare($sql);
+
+        // Empty supplier will be saved as NULL
+        $supplier = ($supplier == "") ? null : (int)$supplier;
+
         $stmt->bind_param("ssdi", $name, $category, $price, $supplier);
 
         if ($stmt->execute()) {
-            echo "Product added successfully!";
+            header("Location: feature3.php?success=1");
+            exit;
         } else {
-            echo "Error adding product!";
+            $message = "Product could not be added.";
         }
     }
+}
+
+// Show success message
+if (isset($_GET['success'])) {
+    $message = "Product added successfully!";
 }
 
 // Get suppliers
@@ -39,83 +62,82 @@ $products = $conn->query("
     FROM product
     LEFT JOIN supplier
     ON product.supplier_id = supplier.supplier_id
+    ORDER BY product.product_id
 ");
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Product Management</title>
-</head>
+<?php include '../includes/header.php'; ?>
 
-<body>
+<div class="product-container">
 
-<h2>Product Management</h2>
+    <h2>Product Management</h2>
 
-<h3>Add New Product</h3>
+    <h3>Add New Product</h3>
 
-<form method="POST">
+    <p><?php echo htmlspecialchars($message); ?></p>
 
-    Product Name:
-    <input type="text" name="product_name" required>
-    <br><br>
+    <form method="POST" class="product-form">
 
-    Category:
-    <input type="text" name="category" required>
-    <br><br>
+        <div class="product-field">
+            <label>Product Name:</label>
+            <input type="text" name="product_name" required>
+        </div>
 
-    Price:
-    <input type="number" name="price" min="0" step="0.01" required>
-    <br><br>
+        <div class="product-field">
+            <label>Category:</label>
+            <input type="text" name="category" required>
+        </div>
 
-    Supplier:
-    <select name="supplier_id" required>
-        <option value="">Select Supplier</option>
+        <div class="product-field">
+            <label>Price:</label>
+            <input type="number" name="price" step="0.01" min="0" required>
+        </div>
 
-        <?php while ($row = $suppliers->fetch_assoc()) { ?>
-            <option value="<?php echo $row['supplier_id']; ?>">
-                <?php echo htmlspecialchars($row['supplier_name']); ?>
-            </option>
-        <?php } ?>
+        <div class="product-field">
+            <label>Supplier:</label>
+            <select name="supplier_id">
+                <option value="">Select Supplier</option>
 
-    </select>
-    <br><br>
+                <?php while ($s = $suppliers->fetch_assoc()) { ?>
+                    <option value="<?php echo $s['supplier_id']; ?>">
+                        <?php echo htmlspecialchars($s['supplier_name']); ?>
+                    </option>
+                <?php } ?>
 
-    <button type="submit" name="add_product">
-        Add Product
-    </button>
+            </select>
+        </div>
 
-</form>
+        <button type="submit" name="add_product">Add Product</button>
 
-<hr>
+    </form>
 
-<h3>Product List</h3>
+    <h3>Product List</h3>
 
-<table border="1" cellpadding="10">
-
-    <tr>
-        <th>ID</th>
-        <th>Product Name</th>
-        <th>Category</th>
-        <th>Price</th>
-        <th>Supplier</th>
-    </tr>
-
-    <?php while ($row = $products->fetch_assoc()) { ?>
-
+    <table>
         <tr>
-            <td><?php echo $row['product_id']; ?></td>
-            <td><?php echo htmlspecialchars($row['product_name']); ?></td>
-            <td><?php echo htmlspecialchars($row['category']); ?></td>
-            <td><?php echo $row['price']; ?></td>
-            <td><?php echo htmlspecialchars($row['supplier_name'] ?? 'No supplier'); ?></td>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Supplier</th>
         </tr>
 
-    <?php } ?>
+        <?php while ($row = $products->fetch_assoc()) { ?>
 
-</table>
+            <tr>
+                <td><?php echo $row['product_id']; ?></td>
+                <td><?php echo htmlspecialchars($row['product_name']); ?></td>
+                <td><?php echo htmlspecialchars($row['category']); ?></td>
+                <td><?php echo $row['price']; ?></td>
+                <td>
+                    <?php echo htmlspecialchars($row['supplier_name'] ?? 'N/A'); ?>
+                </td>
+            </tr>
 
-</body>
-</html>
-<?php include "../includes/footer.php"; ?>
+        <?php } ?>
 
+    </table>
+
+</div>
+
+<?php include '../includes/footer.php'; ?>

@@ -1,7 +1,9 @@
+
 <?php
-//Product Management  Member 2
+// Product Managment Prionty
 require_once '../includes/db.php';
-require_once "../includes/header.php";
+
+$message = "";
 
 // Add Product
 if (isset($_POST['add_product'])) {

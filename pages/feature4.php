@@ -1,5 +1,5 @@
-
 <?php
+// Product Search - Member 2
 include '../includes/db_example.php';
 
 // Get search input

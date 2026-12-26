@@ -1,15 +1,7 @@
-<<<<<<< HEAD
 <?php
 //Product Management  Member 2
 require_once '../includes/db.php';
 require_once "../includes/header.php";
-=======
-// Product Managment Prionty
-<?php
-include '../includes/db_example.php';
->>>>>>> 76e06f5b1e75fa3ab1048d328c4b28dbdda3f8d2
-
-$message = "";
 
 // Add Product
 if (isset($_POST['add_product'])) {

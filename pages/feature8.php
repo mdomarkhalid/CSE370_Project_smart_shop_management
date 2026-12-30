@@ -1,37 +1,52 @@
 <?php
 //Sales Management	Member 3
 require_once "../includes/db.php";
-require_once "../includes/header.php";
 
 $message = isset($_GET["saved"]) ? "Sale recorded and stock updated" : "";
 
 if (isset($_POST["save"])) {
-    $employee_id = (int) $_POST["employee_id"];
-    $product_id = (int) $_POST["product_id"];
+    $employee = $conn->real_escape_string(trim($_POST["employee"]));
+    $product_name = $conn->real_escape_string(trim($_POST["product_name"]));
     $qty = (int) $_POST["quantity"];
 
-    $branch_id = (int) $conn->query("SELECT branch_id FROM user WHERE user_id=$employee_id")->fetch_assoc()["branch_id"];
-    $price = $conn->query("SELECT price FROM product WHERE product_id=$product_id")->fetch_assoc()["price"];
-    $total = $price * $qty;
+    // find the typed employee and product
+    $e = $conn->query("SELECT user_id, user.branch_id FROM user JOIN branch ON user.branch_id = branch.branch_id
+                       WHERE CONCAT(name, ' (', branch_name, ')')='$employee' OR name='$employee' LIMIT 1")->fetch_assoc();
+    $p = $conn->query("SELECT product_id, price FROM product WHERE product_name='$product_name' LIMIT 1")->fetch_assoc();
 
-    $conn->begin_transaction();
+    if (!$e) {
+        $message = "Employee not found";
+    } elseif (!$p) {
+        $message = "Product not found. Add it in Product Management first";
+    } else {
+        $employee_id = $e["user_id"];
+        $branch_id = $e["branch_id"];
+        $product_id = $p["product_id"];
+        $price = $p["price"];
+        $total = $price * $qty;
 
-    $conn->query("UPDATE inventory SET stock_quantity = stock_quantity - $qty
-                  WHERE branch_id=$branch_id AND product_id=$product_id AND stock_quantity >= $qty LIMIT 1");
+        $conn->begin_transaction();
 
-    if ($qty > 0 && $conn->affected_rows == 1) {
-        $conn->query("INSERT INTO sales (branch_id, employee_id, sale_date, total_amount)
-                      VALUES ($branch_id, $employee_id, CURDATE(), $total)");
-        $sale_id = $conn->insert_id;
-        $conn->query("INSERT INTO sale_item (sale_id, product_id, quantity, unit_price)
-                      VALUES ($sale_id, $product_id, $qty, $price)");
-        $conn->commit();
-        header("Location: feature8.php?saved=1"); 
-        exit;
+        $conn->query("UPDATE inventory SET stock_quantity = stock_quantity - $qty
+                      WHERE branch_id=$branch_id AND product_id=$product_id AND stock_quantity >= $qty LIMIT 1");
+
+        if ($qty > 0 && $conn->affected_rows == 1) {
+            $conn->query("INSERT INTO sales (branch_id, employee_id, sale_date, total_amount)
+                          VALUES ($branch_id, $employee_id, CURDATE(), $total)");
+            $sale_id = $conn->insert_id;
+            $conn->query("INSERT INTO sale_item (sale_id, product_id, quantity, unit_price)
+                          VALUES ($sale_id, $product_id, $qty, $price)");
+            $conn->commit();
+            header("Location: feature8.php?saved=1");
+            exit;
+        }
+        $conn->rollback();
+        $message = "Sale not recorded: not enough stock or invalid quantity";
     }
-    $conn->rollback();
-    $message = "Sale not recorded: not enough stock or invalid quantity";
 }
+
+// included after the redirect above, because it prints HTML
+require_once "../includes/header.php";
 ?>
 
 <div class="box">
@@ -39,26 +54,10 @@ if (isset($_POST["save"])) {
   <p><?php echo $message; ?></p>
   <form method="POST" action="feature8.php">
     Employee:<br>
-    <select name="employee_id" required>
-      <option value="">-- Select employee --</option>
-      <?php
-      $result = $conn->query("SELECT user_id, name, branch_name FROM user JOIN branch ON user.branch_id = branch.branch_id");
-      while ($row = $result->fetch_assoc()) {
-          echo "<option value='{$row['user_id']}'>{$row['name']} ({$row['branch_name']})</option>";
-      }
-      ?>
-    </select><br><br>
+    <input type="text" name="employee" required><br><br>
 
     Product:<br>
-    <select name="product_id" required>
-      <option value="">-- Select product --</option>
-      <?php
-      $result = $conn->query("SELECT product_id, product_name, price FROM product");
-      while ($row = $result->fetch_assoc()) {
-          echo "<option value='{$row['product_id']}'>{$row['product_name']} - {$row['price']}</option>";
-      }
-      ?>
-    </select><br><br>
+    <input type="text" name="product_name" required><br><br>
 
     Quantity:<br>
     <input type="number" name="quantity" min="1" required><br><br>

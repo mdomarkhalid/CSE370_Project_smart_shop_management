@@ -5,13 +5,13 @@ require_once "../includes/db.php";
 
 $message = "";
 
-// Check if already logged in
+
 if (isset($_SESSION["user_id"])) {
     header("Location: ../index.php");
     exit;
 }
 
-// Login
+
 if (isset($_POST["login"])) {
 
     $email = $_POST["email"];

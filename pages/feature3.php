@@ -1,137 +1,57 @@
-
 <?php
-// Product Managment Prionty
-require_once '../includes/db.php';
+session_start();                      // lets us read who is logged in
+require_once "../includes/db.php";    // connects to the database ($conn) rwquire once includes anther php file
+
+// If nobody is logged in, go to the login page
+if (!isset($_SESSION["user_id"])) {
+    header("Location: ../auth/login.php"); // header redirects to another page 
+    exit; // stps the execution of current php script 
+}
 
 $message = "";
 
-// Add Product
-if (isset($_POST['add_product'])) {
+// Runs only after the "Add Product" button is clicked
+if (isset($_POST["add"])) {
 
-    $name = trim($_POST['product_name']);
-    $category = trim($_POST['category']);
-    $price = $_POST['price'];
-    $supplier = $_POST['supplier_id'];
+    // Get the values typed in the form
+    $name     = $_POST["product_name"];
+    $category = $_POST["category"];
+    $price    = $_POST["price"];
 
-    // Check input
-    if ($name == "" || $category == "" ||
-        !is_numeric($price) || $price < 0) {
+    // ? marks are empty places for the values
+    $stmt = $conn->prepare("INSERT INTO product (product_name, category, price) VALUES (?, ?, ?)");
 
-        $message = "Please enter valid information.";
+    // "ssd" = string, string, decimal number
+    $stmt->bind_param("ssd", $name, $category, $price);
 
+    if ($stmt->execute()) {
+        $message = "Product added!";
     } else {
-
-        // Save product in database
-        $sql = "INSERT INTO product
-                (product_name, category, price, supplier_id)
-                VALUES (?, ?, ?, ?)";
-
-        $stmt = $conn->prepare($sql);
-
-        // Empty supplier will be saved as NULL
-        $supplier = ($supplier == "") ? null : (int)$supplier;
-
-        $stmt->bind_param("ssdi", $name, $category, $price, $supplier);
-
-        if ($stmt->execute()) {
-            header("Location: feature3.php?success=1");
-            exit;
-        } else {
-            $message = "Product could not be added.";
-        }
+        $message = "Could not add product.";
     }
 }
 
-// Show success message
-if (isset($_GET['success'])) {
-    $message = "Product added successfully!";
-}
-
-// Get suppliers
-$suppliers = $conn->query("SELECT * FROM supplier");
-
-// Get products
-$products = $conn->query("
-    SELECT product.*, supplier.supplier_name
-    FROM product
-    LEFT JOIN supplier
-    ON product.supplier_id = supplier.supplier_id
-    ORDER BY product.product_id
-");
+require_once "../includes/header.php";   // top of the page and design
 ?>
 
-<?php include '../includes/header.php'; ?>
+<div class="box"> 
+    <h2>Add Product</h2>
+    <p><?php echo $message; ?></p>
 
-<div class="product-container">
+    <form method="POST">
+        Name:<br>
+        <input type="text" name="product_name" required><br><br>
 
-    <h2>Product Management</h2>
+        Category:<br>
+        <input type="text" name="category" required><br><br>
 
-    <h3>Add New Product</h3>
+        Price:<br>
+        <input type="number" name="price" step="0.01" min="0" required><br><br>
 
-    <p><?php echo htmlspecialchars($message); ?></p>
-
-    <form method="POST" class="product-form">
-
-        <div class="product-field">
-            <label>Product Name:</label>
-            <input type="text" name="product_name" required>
-        </div>
-
-        <div class="product-field">
-            <label>Category:</label>
-            <input type="text" name="category" required>
-        </div>
-
-        <div class="product-field">
-            <label>Price:</label>
-            <input type="number" name="price" step="0.01" min="0" required>
-        </div>
-
-        <div class="product-field">
-            <label>Supplier:</label>
-            <select name="supplier_id">
-                <option value="">Select Supplier</option>
-
-                <?php while ($s = $suppliers->fetch_assoc()) { ?>
-                    <option value="<?php echo $s['supplier_id']; ?>">
-                        <?php echo htmlspecialchars($s['supplier_name']); ?>
-                    </option>
-                <?php } ?>
-
-            </select>
-        </div>
-
-        <button type="submit" name="add_product">Add Product</button>
-
+        <button type="submit" name="add">Add Product</button>
     </form>
 
-    <h3>Product List</h3>
-
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Product Name</th>
-            <th>Category</th>
-            <th>Price</th>
-            <th>Supplier</th>
-        </tr>
-
-        <?php while ($row = $products->fetch_assoc()) { ?>
-
-            <tr>
-                <td><?php echo $row['product_id']; ?></td>
-                <td><?php echo htmlspecialchars($row['product_name']); ?></td>
-                <td><?php echo htmlspecialchars($row['category']); ?></td>
-                <td><?php echo $row['price']; ?></td>
-                <td>
-                    <?php echo htmlspecialchars($row['supplier_name'] ?? 'N/A'); ?>
-                </td>
-            </tr>
-
-        <?php } ?>
-
-    </table>
-
+    <p><a href="feature4.php">Search products</a></p>  
 </div>
 
-<?php include '../includes/footer.php'; ?>
+<?php require_once "../includes/footer.php"; ?>

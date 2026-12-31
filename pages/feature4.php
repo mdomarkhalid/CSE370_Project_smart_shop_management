@@ -1,94 +1,54 @@
-
 <?php
-// Product Search - Member 2
-require_once '../includes/db.php';
+session_start();                      // lets the header know who is logged in
+require_once "../includes/db.php";    // connects to the database ($conn)
 
-// Get search input
+// Start with an empty search word
 $search = "";
 
-if (isset($_GET['search'])) {
-    $search = trim($_GET['search']);
+// If the user searched, take what they typed
+if (isset($_GET["search"])) {
+    $search = $_GET["search"];
 }
 
-// Prepare search keyword
-$keyword = "%" . $search . "%";
+// % means "any text", so "ice" matches "Rice 5kg"
+$like = "%" . $search . "%";
 
-// Search products by name, category or supplier
-$sql = "SELECT product.product_id, product.product_name,
-               product.category, product.price,
-               supplier.supplier_name
-        FROM product
-        LEFT JOIN supplier
-        ON product.supplier_id = supplier.supplier_id
-        WHERE product.product_name LIKE ?
-        OR product.category LIKE ?
-        OR supplier.supplier_name LIKE ?
-        ORDER BY product.product_id";
 
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("sss", $keyword, $keyword, $keyword);
+$stmt = $conn->prepare("SELECT product_name, category, price
+                        FROM product
+                        WHERE product_name LIKE ?");
+$stmt->bind_param("s", $like);
 $stmt->execute();
+$result = $stmt->get_result();   // all matching rows
 
-$products = $stmt->get_result();
+require_once "../includes/header.php";   // top of the page and design
 ?>
 
-<?php require_once '../includes/header.php'; ?>
+<div class="box">
+    <h2>Search Product</h2>
 
-<div class="product-container">
-
-    <h2>Product Search</h2>
-
-    <!-- Search Form -->
-    <form method="GET" class="product-form">
-
-        <div class="product-field">
-            <label>Search Product:</label>
-            <input
-                type="text"
-                name="search"
-                placeholder="Enter product name, category or supplier"
-                value="<?php echo htmlspecialchars($search); ?>"
-            >
-        </div>
-
+    <form method="GET">
+        <input type="text" name="search" placeholder="Product name"
+               value="<?php echo htmlspecialchars($search); ?>">
         <button type="submit">Search</button>
-
-        <a href="feature4.php">Show All</a>
-
     </form>
-
-    <h3>Search Results</h3>
+    <br>
 
     <table>
-        <tr>
-            <th>ID</th>
-            <th>Product Name</th>
-            <th>Category</th>
-            <th>Price</th>
-            <th>Supplier</th>
-        </tr>
+    <tr>
+        <th>Name</th><th>Category</th><th>Price</th>
+    </tr>
 
-        <?php if ($products->num_rows > 0) { ?>
+    <?php while ($row = $result->fetch_assoc()) { ?>
+    <tr>
+        <td><?php echo htmlspecialchars($row["product_name"]); ?></td>
+        <td><?php echo htmlspecialchars($row["category"] ?? ""); ?></td>
+        <td><?php echo $row["price"]; ?></td>
+    </tr>
+    <?php } ?>
+</table>
 
-            <?php while ($row = $products->fetch_assoc()) { ?>
-                <tr>
-                    <td><?php echo $row['product_id']; ?></td>
-                    <td><?php echo htmlspecialchars($row['product_name']); ?></td>
-                    <td><?php echo htmlspecialchars($row['category']); ?></td>
-                    <td><?php echo $row['price']; ?></td>
-                    <td><?php echo htmlspecialchars($row['supplier_name'] ?? 'N/A'); ?></td>
-                </tr>
-            <?php } ?>
-
-        <?php } else { ?>
-
-            <tr>
-                <td colspan="5">No products found.</td>
-            </tr>
-
-        <?php } ?>
-    </table>
-
+    <?php if ($result->num_rows == 0) { echo "<p>No product found.</p>"; } ?>
 </div>
 
-<?php require_once '../includes/footer.php'; ?>
+<?php require_once "../includes/footer.php"; ?>

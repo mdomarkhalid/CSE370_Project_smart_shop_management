@@ -1,7 +1,7 @@
 </main>
 
 <footer>
-  <p>&copy; 2026 Smart Shop Management System | CSE370 Group 1</p>
+  <p>&copy; Smart Shop Management System</p>
 </footer>
 
 </body>
